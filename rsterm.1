@@ -1,0 +1,316 @@
+.TH RSTERM 1 rsterm\-VERSION
+.SH NAME
+rsterm \- simple terminal
+.SH SYNOPSIS
+.B rsterm
+.RB [ \-aiv ]
+.RB [ \-A
+.IR alpha ]
+.RB [ \-c
+.IR class ]
+.RB [ \-f
+.IR font ]
+.RB [ \-g
+.IR geometry ]
+.RB [ \-n
+.IR name ]
+.RB [ \-o
+.IR iofile ]
+.RB [ \-T
+.IR title ]
+.RB [ \-t
+.IR title ]
+.RB [ \-w
+.IR windowid ]
+.RB [[ \-e ]
+.IR command
+.RI [ arguments ...]]
+.PP
+.B rsterm
+.RB [ \-aiv ]
+.RB [ \-A
+.IR alpha ]
+.RB [ \-c
+.IR class ]
+.RB [ \-f
+.IR font ]
+.RB [ \-g
+.IR geometry ]
+.RB [ \-n
+.IR name ]
+.RB [ \-o
+.IR iofile ]
+.RB [ \-T
+.IR title ]
+.RB [ \-t
+.IR title ]
+.RB [ \-w
+.IR windowid ]
+.B \-l
+.IR line
+.RI [ stty_args ...]
+.SH DESCRIPTION
+.B rsterm
+is a simple terminal emulator for X, a port of
+.BR st (1)
+to Rust that is configured by a file instead of by recompiling.
+.SH OPTIONS
+Options override the matching settings in
+.IR rsterm.toml .
+.TP
+.B \-a
+disable alternate screens in terminal.
+.TP
+.BI \-A " alpha"
+the opacity of the default background, from 0 to 1 (default
+.BR alpha ,
+1). Other colors stay opaque. Below 1 this needs a compositor.
+.TP
+.BI \-c " class"
+defines the window class (default
+.BR term_name ,
+st\-256color).
+.TP
+.BI \-f " font"
+defines the
+.I font
+to use, as an Xft pattern.
+.TP
+.BI \-g " geometry"
+defines the X11 geometry string.
+The form is [=][<cols>{xX}<rows>][{+\-}<xoffset>{+\-}<yoffset>]. See
+.BR XParseGeometry (3)
+for further details.
+.TP
+.B \-i
+will fixate the position given with the \-g option.
+.TP
+.BI \-n " name"
+defines the window instance name (default
+.BR term_name ,
+st\-256color).
+.TP
+.BI \-o " iofile"
+writes all the I/O to
+.IR iofile .
+This feature is useful when recording rsterm sessions. A value of "\-"
+means standard output.
+.TP
+.BI \-T " title"
+defines the window title (default the command's name, else 'rsterm').
+.TP
+.BI \-t " title"
+same as
+.BR \-T .
+.TP
+.BI \-w " windowid"
+embeds rsterm within the window identified by
+.IR windowid .
+.TP
+.BI \-l " line"
+use a tty
+.I line
+instead of a pseudo terminal.
+.I line
+should be a (pseudo\-)serial device (e.g. /dev/ttyS0 on Linux for serial port
+0).
+When this flag is given
+remaining arguments are used as flags for
+.BR stty (1).
+By default rsterm initializes the serial line to 8 bits, no parity, 1 stop
+bit and a 38400 baud rate (the
+.B stty_args
+setting). The speed is set by appending it as last argument
+(e.g. 'rsterm \-l /dev/ttyS0 115200'). Arguments before the last one are
+.BR stty (1)
+flags. If you want to set odd parity on 115200 baud use for example 'rsterm
+\-l /dev/ttyS0 parenb parodd 115200'. Set the number of bits by using for
+example 'rsterm \-l /dev/ttyS0 cs7 115200'. See
+.BR stty (1)
+for more arguments and cases.
+.TP
+.B \-v
+prints version information to stderr, then exits.
+.TP
+.BI \-e " command " [ " arguments " "... ]"
+rsterm executes
+.I command
+instead of the shell. If this is used it
+.B must be the last option
+on the command line, as in xterm / rxvt.
+This option is only intended for compatibility,
+and all the remaining arguments are used as a command
+even without it.
+.SH SHORTCUTS
+Nothing is bound by default. The
+.B [shortcuts]
+and
+.B [mouse]
+tables in
+.I rsterm.toml
+are all the shortcuts there are; keys and buttons they don't name go to
+the program. The example
+.I rsterm.toml
+binds Alt\-c and Alt\-v to copy and paste the clipboard, the middle mouse
+button to paste the primary selection, and the wheel to scroll 3 lines,
+or a page with Ctrl. It lists st's other shortcuts, commented out.
+The actions are:
+.TP
+.B send_break
+Send a break in the serial line.
+.TP
+.B toggle_printer
+Toggle if rsterm should print to the
+.IR iofile .
+.TP
+.B print_screen
+Print the full screen to the
+.IR iofile .
+.TP
+.B print_selection
+Print the selection to the
+.IR iofile .
+.TP
+.B zoom_in, zoom_out, zoom_reset
+Increase, decrease and reset the font size.
+.TP
+.B selection_paste
+Paste from the primary selection.
+.TP
+.B clipboard_copy
+Copy the selected text to the clipboard selection.
+.TP
+.B clipboard_paste
+Paste from the clipboard selection.
+.TP
+.B numlock
+Toggle whether the keypad's number and operator keys type their characters
+even when a program puts the keypad in application mode. On at startup.
+.TP
+.B scroll_page_up, scroll_page_down
+Scroll back and forward through history a page at a time.
+.TP
+.B scroll_to_top, scroll_to_bottom
+Scroll to the top of history, and back down to the screen.
+.TP
+.B { scroll_up = n }, { scroll_down = n }
+Scroll back and forward through history
+.I n
+lines at a time.
+.TP
+.B { send = """bytes""" }
+Type
+.I bytes
+to the program.
+.PP
+Lines that scroll off the top of the screen are kept in history, up to
+.B scrollback_lines
+of them. While scrolled back the cursor is hidden, and typing or pasting
+scrolls back down. A selection stays as its text scrolls, so scrolling
+while dragging selects more than a screenful. On resize, lines are
+rewrapped to the new width.
+.PP
+The alternate screen, used by full\-screen programs, has no history. There
+keys bound to scroll go to the program, and mouse buttons bound to scroll
+send ^Y and ^E,
+which scroll in programs such as
+.BR less (1)
+and
+.BR vi (1).
+.PP
+A URL starting with http:// or https:// is underlined while the pointer is
+over it, and clicking it opens it with the
+.B url_opener
+setting,
+.BR xdg\-open (1)
+by default. A URL wrapped onto the next row is still one URL. Dragging
+from a URL selects as usual. The pointer takes the
+.B url_mouse_shape
+setting's shape over a URL,
+.B hand2
+by default.
+.PP
+Programs can also make text a hyperlink with OSC 8, as
+.BR cargo (1)
+and
+.B ls \-\-hyperlink
+do. Hyperlinks work like URLs, and open their target, not the text shown.
+A
+.I file://
+link to this machine is opened as
+.IR file:///path ,
+without the host name.
+.PP
+Holding Shift lets selection, URL clicks and these mouse shortcuts through
+while a program uses the mouse. Holding Alt while selecting makes the
+selection rectangular.
+.SH CONFIGURATION
+rsterm reads
+.I $XDG_CONFIG_HOME/rsterm/rsterm.toml
+at startup, or
+.I ~/.config/rsterm/rsterm.toml
+when
+.B XDG_CONFIG_HOME
+is unset. The file is optional, and so is every key in it; missing keys
+keep st's defaults. Unknown keys and bad values are errors that stop
+rsterm with the file, line and column at fault.
+.PP
+Colors set in the X resource database
+.RB ( xrdb (1))
+override the file's:
+.BR rsterm.color0 " to " rsterm.color15 ,
+.BR rsterm.foreground ,
+.BR rsterm.background ,
+.B rsterm.cursorColor
+and
+.BR rsterm.cursorColorReverse .
+Wildcards such as
+.B *color0
+match too. With
+.B \-n
+or
+.BR \-c ,
+resources are looked up under that name or class instead of rsterm and
+Rsterm. They are read when rsterm starts.
+.PP
+.I PREFIX/share/rsterm/rsterm.toml
+lists every key with its default value and what it does. Copy it to start
+your own.
+.SH ENVIRONMENT
+.TP
+.B SHELL
+The program run when there is no command. If it is unset, rsterm runs the
+shell from
+.IR /etc/passwd ,
+then the
+.B shell
+setting.
+.TP
+.B TERM
+rsterm sets it to the
+.B term_name
+setting, st\-256color by default. Programs on other hosts need that
+terminfo entry too; copy it with
+.RS
+.PP
+infocmp \-x st\-256color | ssh host tic \-x \-
+.RE
+.SH FILES
+.TP
+.I $XDG_CONFIG_HOME/rsterm/rsterm.toml
+The configuration file.
+.TP
+.I PREFIX/share/rsterm/rsterm.toml
+The documented defaults.
+.SH AUTHORS
+See the LICENSE file for the authors.
+.SH LICENSE
+See the LICENSE file for the terms of redistribution.
+.SH SEE ALSO
+.BR st (1),
+.BR xrdb (1),
+.BR tabbed (1),
+.BR utmp (1),
+.BR stty (1),
+.BR scroll (1),
+.BR tic (1)

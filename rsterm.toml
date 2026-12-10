@@ -1,0 +1,190 @@
+# rsterm configuration: copy to ~/.config/rsterm/rsterm.toml and edit.
+# Every key is optional; the values below are the defaults, except for
+# [shortcuts] and [mouse]: nothing is bound by default, and those tables
+# are a minimal set to start from.
+
+##################
+### Appearance ###
+##################
+
+# Xft font pattern, see fonts-conf(5). -f overrides it.
+font = "Liberation Mono:pixelsize=12:antialias=true:autohint=true"
+
+# Inner border, in pixels, around the cells. Whatever the window has beyond
+# whole cells is left over on the right and bottom.
+border_px = 2
+
+# Opacity of the default background, 0 to 1; other colors stay opaque.
+# Below 1 it needs a compositor (picom, or a compositing window manager).
+# -A overrides it.
+alpha = 1.0
+
+# Cell width and height multipliers.
+cw_scale = 1.0
+ch_scale = 1.0
+
+# block, underline, bar or snowman.
+cursor_shape = "block"
+
+# Underline and bar cursor thickness, in pixels.
+cursor_thickness = 2
+
+# Initial size in cells. -g overrides it.
+cols = 80
+rows = 24
+
+# Pointer shape over the window, a cursor font name (X11/cursorfont.h
+# without the XC_: xterm, left_ptr, ...), and its colors as palette indexes.
+mouse_shape = "xterm"
+# While a program has the mouse (vim, less --mouse, ...) and force_mouse_mod
+# isn't held.
+app_mouse_shape = "left_ptr"
+mouse_fg = 7
+mouse_bg = 0
+
+# Palette index used to show attributes (bold, italic) the font lacks.
+default_attr = 11
+
+# Blink period for blinking text, in milliseconds; 0 disables it.
+blink_timeout = 800
+
+# Draw latency, in milliseconds: rsterm draws once output stops arriving,
+# waiting at least min_latency and at most max_latency.
+min_latency = 2.0
+max_latency = 33.0
+
+################
+### Terminal ###
+################
+
+# $TERM, and the default window class and name (-c, -n). Install the
+# matching terminfo entry on remote hosts.
+term_name = "st-256color"
+
+# Must match it# in the terminfo entry.
+tab_spaces = 8
+
+# The program run, in order of precedence: -e, scroll and/or utmp, $SHELL,
+# your shell in /etc/passwd, then this.
+shell = "/bin/sh"
+# utmp = "utmp"
+# scroll = "scroll"
+
+# Lines kept in history above the screen, for scrolling back with the
+# scroll shortcuts below. 0 keeps none.
+scrollback_lines = 5000
+
+# Run on the serial line with -l; extra arguments after the line are added.
+stty_args = "stty raw pass8 nl -echo -iexten -cstopb 38400"
+
+# Reply to DA and DECID. The 4 advertises sixel images.
+vt_iden = "\u001b[?62;4c"
+
+# Allow the alternate screen. -a turns it off.
+allow_alt_screen = true
+
+# Allow insecure window operations from programs, such as setting the
+# clipboard.
+allow_window_ops = false
+
+# -100 to 100; 0 disables the bell.
+bell_volume = 0
+
+#################
+### Selection ###
+#################
+
+# Characters that end a word on double-click.
+word_delimiters = " "
+
+# Milliseconds.
+double_click_timeout = 300
+triple_click_timeout = 600
+
+# Held while selecting, makes the selection rectangular.
+rect_select_mod = "Alt"
+
+# Held, lets selection, URL clicks and mouse shortcuts through while a
+# program uses the mouse. "none" to turn off.
+force_mouse_mod = "Shift"
+
+# URLs (http:// and https://) and hyperlinks programs make (OSC 8, as cargo
+# and ls --hyperlink do) are underlined under the pointer, and a click runs
+# this with the URL as its argument. Dragging from a URL still selects.
+# "" turns it off.
+url_opener = "xdg-open"
+
+# Pointer shape over a URL, as mouse_shape.
+url_mouse_shape = "hand2"
+
+##############
+### Colors ###
+##############
+
+# X color names or #rrggbb.
+#
+# X resources (xrdb) override these: rsterm.color0 to rsterm.color15,
+# rsterm.foreground, rsterm.background, rsterm.cursorColor and
+# rsterm.cursorColorReverse. Wildcards like *color0 match too. -n and -c
+# replace "rsterm" and "Rsterm" in the names looked up.
+[colors]
+normal = ["black", "red3", "green3", "yellow3", "blue2", "magenta3", "cyan3", "gray90"]
+bright = ["gray50", "red", "green", "yellow", "#5c5cff", "magenta", "cyan", "white"]
+foreground = "gray90"
+background = "black"
+# The cursor takes the colors of the text under it, swapped. These two are
+# only used over selected text and on a reversed screen (DECSCNM).
+cursor = "#cccccc"
+reverse_cursor = "#555555"
+
+#################
+### Shortcuts ###
+#################
+
+# Nothing is bound by default: these tables are all the shortcuts there
+# are, and keys and buttons they don't name go to the program.
+#
+# "Modifiers+Key" = action. Modifiers are Shift, Ctrl, Alt, Super and
+# Mod1-Mod5; the key is an X keysym name (xev shows them). "Any+Key"
+# matches with any modifiers, but only when no chord names them exactly.
+#
+# Actions: send_break, toggle_printer, print_screen, print_selection,
+# zoom_in, zoom_out, zoom_reset, clipboard_copy, clipboard_paste,
+# selection_paste, numlock, scroll_page_up, scroll_page_down,
+# scroll_to_top, scroll_to_bottom, { scroll_up = lines },
+# { scroll_down = lines }, or { send = "bytes" } to type a string.
+#
+# Scrolling is through history. On the alternate screen (less, vim), which
+# has none, keys bound to scroll go to the program as if unbound, and the
+# mouse sends ^Y or ^E for each line instead, which scroll those programs.
+[shortcuts]
+"Alt+c" = "clipboard_copy"
+"Alt+v" = "clipboard_paste"
+
+# st's other shortcuts, to uncomment as wanted.
+# "Any+Break" = "send_break"
+# "Ctrl+Print" = "toggle_printer"
+# "Shift+Print" = "print_screen"
+# "Any+Print" = "print_selection"
+# "Ctrl+Shift+Prior" = "zoom_in"
+# "Ctrl+Shift+Next" = "zoom_out"
+# "Ctrl+Shift+Home" = "zoom_reset"
+# "Ctrl+Shift+c" = "clipboard_copy"
+# "Ctrl+Shift+v" = "clipboard_paste"
+# "Ctrl+Shift+y" = "selection_paste"
+# "Shift+Insert" = "selection_paste"
+# "Ctrl+Shift+Num_Lock" = "numlock"
+# "Shift+Prior" = "scroll_page_up"
+# "Shift+Next" = "scroll_page_down"
+# "Shift+Home" = "scroll_to_top"
+# "Shift+End" = "scroll_to_bottom"
+
+# The same for mouse buttons, "Modifiers+ButtonN". Buttons 1-3 act on
+# release, the rest (the wheel) on press. Binding Button1 disables
+# selection.
+[mouse]
+"Any+Button2" = "selection_paste"
+"Button4" = { scroll_up = 3 }
+"Ctrl+Button4" = "scroll_page_up"
+"Button5" = { scroll_down = 3 }
+"Ctrl+Button5" = "scroll_page_down"

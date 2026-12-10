@@ -1,0 +1,22 @@
+[package]
+name = "rsterm"
+version = "0.1.0"
+edition = "2024"
+description = "simple terminal for X, a Rust port of st"
+license = "MIT"
+
+[dependencies]
+bitflags = "2"
+libc = "0.2"
+serde = { version = "1", features = ["derive"] }
+toml = { version = "1", default-features = false, features = ["std", "parse", "serde"] }
+unicode-width = "0.2"
+x11 = { version = "2.21", features = ["xlib", "xft", "xrender"] }
+
+[dev-dependencies]
+# XFixes, for the tests to see the pointer's shape.
+x11 = { version = "2.21", features = ["xlib", "xfixes"] }
+
+[profile.release]
+lto = true
+strip = true
